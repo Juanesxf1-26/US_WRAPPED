@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>US WRAPPED: 3 meses de nosotros</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;900&family=DM+Sans:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#0c0618;display:grid;place-items:center;height:100dvh;font-family:"DM Sans",sans-serif;overflow:hidden}
+#app{position:relative;width:min(100vw,56.25dvh);height:min(100dvh,177.8vw);overflow:hidden;color:#fff;user-select:none;touch-action:none;container-type:size}
+#bars{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:3px;z-index:5}
+#bars i{flex:1;height:3px;border-radius:2px;background:#fff5}#bars i.on{background:#fff}
+#snd{position:absolute;right:10px;top:18px;z-index:6;padding:6px 10px}
+#s{height:100%;padding:56px 7cqw 30px;display:flex;flex-direction:column;justify-content:safe center;gap:2.4cqh;overflow:auto}
+.in>*{animation:up .6s backwards}.in>*:nth-child(2){animation-delay:.2s}.in>*:nth-child(3){animation-delay:.4s}.in>*:nth-child(n+4){animation-delay:.6s}
+@keyframes up{from{opacity:0;transform:translateY(30px) rotate(3deg)}}
+h1,h2,.num{font-family:Unbounded,sans-serif;font-weight:900;line-height:1.05}
+h1{font-size:12cqw}h2{font-size:8cqw}.num{font-size:34cqw}p{font-size:4.6cqw;line-height:1.45}
+button{font:700 4cqw "DM Sans",sans-serif;color:#fff;background:#0005;border:2px solid #fff;border-radius:30px;padding:3cqw 4cqw;cursor:pointer}
+button.ok{background:#14a85b}
+.col{display:grid;grid-template-columns:1fr 1fr;gap:3cqw}
+.ph{aspect-ratio:4/5;background:linear-gradient(135deg,#ff8a3d,#e83e8c) center/cover;border:5px solid #fff;display:flex;align-items:end;padding:6px;font-size:3.2cqw;text-shadow:0 1px 4px #000;transform:rotate(-4deg)}
+.ph:nth-child(even){transform:rotate(4deg)}.big{width:62%;align-self:center;flex:none}
+.bar{background:#fff3;border-radius:8px;margin-top:6px}.bar b{display:block;height:14px;border-radius:8px;background:#b8ff3d;animation:g 1.4s ease-out}
+@keyframes g{from{width:0}}
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;background:#0b0630}
+#m{position:absolute;inset:0;z-index:4;background:#120a2eee;border:4px solid #b8ff3d;padding:40px 7cqw 20px;display:none;flex-direction:column;justify-content:safe center;gap:2cqh;overflow:auto}
+.px{font:400 4.4cqw/1.6 "Press Start 2P",monospace}
+.fl{position:absolute;bottom:-30px;animation:fl 6s linear infinite;pointer-events:none}
+@keyframes fl{to{transform:translateY(-110cqh);opacity:0}}
+@media(prefers-reduced-motion:reduce){.in>*,.fl{animation:none}}
+</style></head><body>
+<main id="app"><div id="bars"></div><button id="snd" aria-label="Música">🔇</button><section id="s"></section><div id="m"></div></main>
+<audio id="au" src="musica.mp3" loop></audio>
+<script>
+// ======== EDITA AQUÍ ========
+const C={
+ canciones:["Canción 1, artista","Canción 2, artista","Canción 3, artista"],
+ // respuestas correctas de las preguntas 1 y 2: 0 = A, 1 = B, 2 = C
+ r1:2, r2:1,
+ recuerdos:[["📸","La fotografía","fotos/5.jpg","Anécdota de esta foto."],["⭐","La estrella","fotos/6.jpg","Anécdota del día en que brillaste."],["💗","El corazón","fotos/7.jpg","Anécdota que te derritió."]],
+ secreto:["fotos/8.jpg","Escribe aquí el mensaje secreto."],
+ carta:`Mi corazón:
+
+Empezar esta relación contigo ha sido (escribe lo que ha significado).
+
+Me quedo con (los momentos que han compartido).
+
+Admiro de ti (lo que admiras).
+
+Quiero seguir construyendo recuerdos contigo.
+
+Juanes`
+};
+// ============================
+const $=q=>document.querySelector(q),S=$("#s"),M=$("#m"),au=$("#au");
+const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const ph=(src,t="",c="")=>`<div class="ph ${c}" style="background-image:url('${src}'),linear-gradient(135deg,#ff8a3d,#e83e8c)">${esc(t)}</div>`;
+const rows=a=>a.map((x,i)=>`<h2 style="font-size:5.6cqw;border-bottom:3px solid #fff6;padding-bottom:2cqw">${i+1}. ${esc(x)}</h2>`).join("");
+let n=0,q=0,pts=0,got=0,ac,run=0,busy=false;
+const T=[["¿Dónde nos conocimos?",["Facultad de Enfermería","Poderosísima (No) Facultad de Ingeniería","La Plaza Che"],"r1"],
+["¿Qué pasó el día que empezamos nuestra relación?",["No te encontraba","Casi se nos mojan los regalos","Teníamos clase y no podíamos vernos"],"r2"],
+["¿Qué fue lo primero que me enamoró de ti?",["Tus hermosos ojos","Tu forma de escribir poesía","Tu inteligencia"],"all"]];
+const P=["#5b21b6,#e83e8c","#ff6a00,#c2185b","#0b7a4b,#4c1d95","#e83e8c,#ff8a3d","#3b0764,#0f9d58"];
+const slides=[
+()=>`<p>30 sep – 30 dic 2026</p><h1>US WRAPPED</h1><h2>3 meses de nosotros</h2><p>Dayanna, esta historia es toda tuya. Toca para empezar 💗</p>`,
+()=>`<p>Desde el 30 de septiembre van</p><div class="num">91</div><h2>días eligiéndonos</h2><p>O sea, 2.184 horas. Y sí, quería más.</p>`,
+()=>`<h2>Nuestra era, en datos nada científicos</h2>${[["Ganas de verte",100],["Probabilidad de que me saques una sonrisa",99],["Mi capacidad de disimular que me encantas",4]].map(d=>`<div><p>${d[0]}: ${d[1]}%</p><div class="bar"><b style="width:${d[1]}%"></b></div></div>`).join("")}`,
+()=>`<h2>El soundtrack de nosotros</h2>${rows(C.canciones)}`,
+()=>{if(q>2)return `<p>Puntuación final</p><div class="num">${pts}/3</div><h2>${pts==3?"Memoria de campeona 🏆":"Te amo igual 💗"}</h2><p>Toca para la misión espacial.</p>`;const t=T[q];return `<p>Trivia ${q+1} de 3</p><h2>${t[0]}</h2>${t[1].map((o,i)=>`<button data-a="${i}">${"ABC"[i]}. ${o}</button>`).join("")}<p id="fb"></p>`},
+()=>`<h1 class="px" style="font-size:7cqw">MISIÓN RECUERDOS</h1><p>Recoge la foto, la estrella y el corazón y llega al portal. Salta sobre los enemigos.</p><p>Celular: botones. Teclado: flechas o A/D, espacio para saltar, Shift para correr.</p><button id="go">Despegar 🚀</button>`,
+()=>`<p>Tus resultados</p><h1>Piloto oficial de mi corazón</h1><p>${pts==3?"Trivia perfecta: pole position.":"Ganaste en estilo, que también cuenta."}</p><div class="col">${[["Trivia",pts+"/3"],["Recuerdos",got+"/3"],["Días",91],["Ganas de más","100%"]].map(x=>`<div><p>${x[0]}</p><h1>${x[1]}</h1></div>`).join("")}</div>`,
+()=>`<div class="col">${ph("fotos/1.jpg")}${ph("fotos/8.jpg")}</div><p style="white-space:pre-line">${esc(C.carta)}</p><button id="end">Una última cosa ✨</button>`,
+()=>`<h1 style="text-align:center">Feliz tercer mes, mi corazón. Esto apenas comienza. Te amo. 💗</h1>${Array.from({length:24},(_,i)=>`<span class="fl" style="left:${i*41%95}%;animation-delay:${i*.35}s">${i%3?"✦":"💗"}</span>`).join("")}<button id="re">Volver a vivirlo</button>`
+];
+const TR=4,G=5,L=7;
+function draw(){
+ run++;busy=false;M.style.display="none";
+ $("#app").style.background=n>=L?"radial-gradient(#fff5 1px,transparent 1.5px) 0 0/37px 53px,linear-gradient(#1d0b33,#4a0d3a)":`linear-gradient(160deg,${n==G?"#0b0630,#3b0764":P[n%5]})`;
+ S.innerHTML=slides[n]();S.scrollTop=0;S.className="";void S.offsetWidth;S.className="in";
+ $("#bars").innerHTML=slides.map((_,i)=>`<i class="${i<=n?"on":""}"></i>`).join("");
+}
+function go(d){if(busy)return;if(d>0&&((n==TR&&q<3)||n==G||n==8))return;n=Math.max(0,Math.min(8,n+d));draw()}
+function beep(f){if(au.paused)return;ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.12)}
+$("#snd").onclick=()=>{if(au.paused){au.play().catch(()=>{});$("#snd").textContent="🔊"}else{au.pause();$("#snd").textContent="🔇"}};
+let sx=null;
+$("#app").onpointerdown=e=>{sx=e.target.closest("button,canvas,#m")?null:e.clientX};
+$("#app").onpointerup=e=>{if(sx===null)return;const d=e.clientX-sx,r=$("#app").getBoundingClientRect();sx=null;go(Math.abs(d)>50?(d<0?1:-1):(e.clientX-r.left<r.width*.3?-1:1))};
+S.onclick=e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.id=="go")startGame(()=>{n=G+1;draw()});else if(b.id=="end"){n=8;draw()}else if(b.id=="re"){n=q=pts=got=0;draw()}
+ else if(b.dataset.a!=null&&!busy){busy=true;const t=T[q],a=+b.dataset.a,all=t[2]=="all",c=C[t[2]],ok=all||c==null||a==c;
+  if(ok){pts++;beep(880)}
+  S.querySelectorAll("[data-a]").forEach((x,i)=>{if(all||i==c)x.className="ok"});
+  $("#fb").textContent=all?"La verdad es que las tres eran correctas. Me enamoraron tus ojos, tu forma de expresar lo que sientes y esa inteligencia que tanto admiro de ti. No podía elegir solo una. 💗":ok?"¡Eso! Lo tienes grabado igual que yo 💗":"Casi, mi amor. Voy a tener que recordártelo en persona.";
+  const id=run;setTimeout(()=>{if(id==run){q++;draw()}},all?8000:2200)}
+};
+const K={};
+onkeydown=e=>{K[e.key.toLowerCase()]=1;if(n==G)e.preventDefault();else if(e.key=="ArrowRight")go(1);else if(e.key=="ArrowLeft")go(-1)};
+onkeyup=e=>K[e.key.toLowerCase()]=0;
+function modal(html,then){M.innerHTML=html+`<button>Continuar</button>`;M.style.display="flex";M.querySelector("button").onclick=()=>{M.style.display="none";then()}}
+draw();
+</script><script src="juego.js"></script>
+</body></html>
